@@ -1,0 +1,365 @@
+E:\mariam\html\index.html
+<head>
+    <meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+
+<html lang="ar">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>تطبيق الحياة الفرعونية للأطفال</title>
+
+<style>
+
+body{
+
+    font-family: Arial;
+
+    direction: rtl;
+
+    background:#ffe08a;
+
+    background-image:url("https://www.transparenttextures.com/patterns/papyrus.png");
+
+}
+
+.container{
+
+    max-width:950px;
+
+    margin:auto;
+
+    background:white;
+
+    padding:20px;
+
+    border-radius:15px;
+
+    border:3px solid #caa24a;
+
+    text-align:center;
+
+}
+
+h2{
+
+    color:#7a4b00;
+
+}
+
+.question{
+
+    margin:15px 0;
+
+    padding:10px;
+
+    border-bottom:1px dashed #caa24a;
+
+}
+
+img{
+
+    width:170px;
+
+    border-radius:10px;
+
+    margin:10px 0;
+
+    border:2px solid #caa24a;
+
+}
+
+button{
+
+    display:block;
+
+    margin:5px auto;
+
+    padding:8px;
+
+    border:none;
+
+    border-radius:8px;
+
+    background:#f6d365;
+
+    cursor:pointer;
+
+}
+
+#msg{
+
+    font-size:40px;
+
+    font-weight:bold;
+
+    min-height:60px;
+
+}
+
+/* 🎉 برافو */
+
+.win{
+
+    color:green;
+
+    animation: pop 0.5s ease;
+
+}
+
+/* ❌ غلط */
+
+.lose{
+
+    color:red;
+
+    animation: shake 0.5s;
+
+}
+
+/* اختفاء تلقائي */
+
+.hide{
+
+    display:none;
+
+}
+
+@keyframes pop{
+
+    0%{transform:scale(0);}
+
+    100%{transform:scale(1);}
+
+}
+
+@keyframes shake{
+
+    0%{transform:translateX(0);}
+
+    25%{transform:translateX(-10px);}
+
+    50%{transform:translateX(10px);}
+
+    100%{transform:translateX(0);}
+
+}
+
+/* 🎈 بالونات */
+
+.balloon{
+
+    position:fixed;
+
+    bottom:-50px;
+
+    width:18px;
+
+    height:28px;
+
+    border-radius:50%;
+
+    animation:up 3s linear forwards;
+
+}
+
+@keyframes up{
+
+    to{transform:translateY(-900px);opacity:0;}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🏺 تطبيقات الحياة الفرعونية للأطفال</h2>
+
+<div id="msg"></div>
+
+<div id="quiz"></div>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+let current = 0;
+
+let score = 0;
+
+/* 25 سؤال متنوع */
+
+const questions = [
+
+{q:"من بنى الأهرامات؟", type:"mcq", options:["المصريون القدماء","الرومان","اليونان"], answer:0, img:"https://images.unsplash.com/photo-1568322445389-f64ac2515020?w=400"},
+
+{q:"نهر النيل مهم في؟", type:"mcq", options:["الزراعة","الصحراء","الثلج"], answer:0, img:"https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=400"},
+
+{q:"كان الفرعون ملك مصر", type:"tf", answer:0},
+
+{q:"كانوا يلبسوا كتان", type:"tf", answer:0},
+
+{q:"كانوا يكتبوا بالإنجليزية", type:"tf", answer:1},
+
+{q:"كانوا يزرعوا قمح", type:"tf", answer:0},
+
+{q:"كانوا يعيشوا في بيوت طين", type:"tf", answer:0},
+
+{q:"كانوا يستخدموا القوارب", type:"tf", answer:0},
+
+{q:"كانوا يأكلوا بيتزا", type:"tf", answer:1},
+
+{q:"كانوا يعبدوا آلهة كثيرة", type:"tf", answer:0},
+
+{q:"أكمل: نهر النيل مصدر ______", type:"mcq", options:["الحياة","الثلج"], answer:0},
+
+{q:"الفرعون كان ______", type:"mcq", options:["ملك","فلاح"], answer:0},
+
+{q:"الصحراء مناسبة للزراعة؟", type:"tf", answer:1},
+
+{q:"كانوا يستخدموا الذهب؟", type:"tf", answer:0},
+
+{q:"كانوا يكتبوا على البردي", type:"tf", answer:0},
+
+{q:"كانوا يقدسوا الشمس", type:"tf", answer:0},
+
+{q:"كانوا يعيشوا في ناطحات سحاب", type:"tf", answer:1},
+
+{q:"كانوا يصنعوا تماثيل", type:"tf", answer:0},
+
+{q:"كانوا يستخدموا النيل للتجارة", type:"tf", answer:0},
+
+{q:"كانوا يزرعوا بعد الفيضان", type:"tf", answer:0},
+
+{q:"كانوا يستخدموا الحيوانات في الزراعة", type:"tf", answer:0},
+
+{q:"الحضارة الفرعونية قديمة", type:"tf", answer:0},
+
+{q:"الأهرامات في مصر", type:"tf", answer:0},
+
+{q:"الكتابة الفرعونية اسمها هيروغليفية", type:"tf", answer:0},
+
+{q:"كانوا يحبوا نهر النيل", type:"tf", answer:0}
+
+];
+
+function loadQuestion(){
+
+/* 🧹 مسح الرسائل عند كل سؤال جديد */
+
+document.getElementById("msg").innerHTML = "";
+
+document.getElementById("msg").className = "";
+
+if(current >= questions.length){
+
+document.getElementById("quiz").innerHTML="";
+
+document.getElementById("result").innerHTML="🎉 النتيجة النهائية: " + score + " / 25";
+
+return;
+
+}
+
+let q = questions[current];
+
+let html = `<div class="question">`;
+
+html += `<p>${q.q}</p>`;
+
+if(q.img){
+
+html += `<img src="${q.img}">`;
+
+}
+
+if(q.type=="mcq"){
+
+q.options.forEach((opt,i)=>{
+
+html += `<button onclick="answer(${i})">${opt}</button>`;
+
+});
+
+}
+
+if(q.type=="tf"){
+
+html += `<button onclick="answer(0)">صح</button>`;
+
+html += `<button onclick="answer(1)">خطأ</button>`;
+
+}
+
+html += `</div>`;
+
+document.getElementById("quiz").innerHTML = html;
+
+}
+
+function answer(i){
+
+let msg = document.getElementById("msg");
+
+if(i == questions[current].answer){
+
+score++;
+
+msg.innerHTML = "👏 برافووو!";
+
+msg.className = "win";
+
+/* 🎈 بالونات */
+
+for(let k=0;k<12;k++){
+
+let b=document.createElement("div");
+
+b.className="balloon";
+
+b.style.left=Math.random()*100+"%";
+
+b.style.background="hsl("+Math.random()*360+",70%,60%)";
+
+document.body.appendChild(b);
+
+setTimeout(()=>b.remove(),3000);
+
+}
+
+}else{
+
+msg.innerHTML = "😢 حاول مرة تانيه";
+
+msg.className = "lose";
+
+}
+
+/* ⏳ بعد ثانيتين السؤال الجديد يمسح كل حاجة */
+
+setTimeout(()=>{
+
+msg.innerHTML = "";
+
+loadQuestion();
+
+},1200);
+
+current++;
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+
+</html>
